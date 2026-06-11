@@ -69,6 +69,42 @@ pipeline {
                 archiveArtifacts artifacts: 'dist/**/*', allowEmptyArchive: true
             }
         }
+
+        stage('Deploy') {
+            when {
+                branch 'main'
+            }
+            steps {
+                echo '🚀 Deploying application...'
+                script {
+                    try {
+                        // Deploy to staging
+                        echo '🌍 Deploying to Staging...'
+                        sh '''
+                            echo "Preparing deployment package..."
+                            tar -czf app-release.tar.gz dist/ node_modules/ package.json
+                            echo "✅ Deployment package ready"
+                        '''
+                        
+                        // You can add your deployment commands here
+                        // Examples:
+                        // - Docker build and push
+                        // - SSH to server and pull/deploy
+                        // - Cloud deployment (AWS, Azure, GCP, etc.)
+                        // - PM2 restart
+                        
+                        echo '📋 Deployment ready for:'
+                        echo '   - Heroku: git push heroku main'
+                        echo '   - Docker: docker build -t app . && docker push your-registry/app'
+                        echo '   - PM2: pm2 restart app'
+                        echo '   - Traditional Server: scp -r dist/ user@server:/app/'
+                    } catch (Exception e) {
+                        echo "❌ Deployment failed: ${e.message}"
+                        throw e
+                    }
+                }
+            }
+        }
     }
 
     post {
